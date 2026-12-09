@@ -54,15 +54,66 @@ Esta versión incluye todas las funcionalidades base y añade las siguientes mej
 Comprueba el entorno ejecutando
 
 ### 2. Preparar el proyecto
+Una vez descargado o clonado el proyecto, abre la terminal en la carpeta raíz y ejecuta:
 flutter pub get
-###  3. Ejecutar en el celular
+
+### 3. Ejecutar en el celular
+
 Activa las opciones de desarrollador y la depuración USB en Android.
 
 Conecta el teléfono mediante un cable de datos y acepta la autorización de depuración.
 flutter devices
 flutter run
 
-Generar la APK
+Pulsa Jugar / continuar, inclina suavemente el teléfono y observa el movimiento. Para el emulador, activa Control manual y mantén pulsadas las flechas.
+
+### Generar el APK
+
 Para una prueba local (desarrollo):
+flutter build apk --debug
 
+Archivo resultante: build/app/outputs/flutter-apk/app-debug.apk.
 
+Para generar la compilación optimizada (entrega final):
+flutter build apk --release
+Archivo resultante: build/app/outputs/flutter-apk/app-release.apk.
+
+### Arquitectura
+<img width="2183" height="2880" alt="deepseek_mermaid_20261209_92bea8" src="https://github.com/user-attachments/assets/4b0dcd28-b0e3-40ce-922e-24ee28898a4e" />
+
+### Estructura del Codigo
+
+flutter_gravity_ball/
+├── assets/             # Capturas de pantalla del juego
+├── lib/
+│   ├── main.dart       # Interfaz, sensores, animación y dibujo
+│   └── game.dart       # Motor, reglas del juego, niveles y partículas
+├── test/
+│   └── game_test.dart  # Pruebas del motor
+├── android/            # Plataforma generada por Flutter
+├── pubspec.yaml        # Dependencias
+└── README.md
+
+### Funcionamiento del sensor
+
+El proyecto utiliza sensors_plus, declarado en pubspec.yaml como ^6.1.2.
+
+El acelerómetro mide aceleración en m/s², incluyendo la componente gravitatoria. No mide directamente el ángulo de inclinación; cuando el teléfono está relativamente quieto, la gravedad proyectada sobre sus ejes permite aproximar la inclinación.
+
+subscription = accelerometerEventStream(
+  samplingPeriod: SensorInterval.gameInterval,
+).listen((e) {
+  if (!manual) tilt = Offset(-e.x, e.y);
+});
+
+Eje	Interpretación
+X	Horizontal del dispositivo
+Y	Vertical del dispositivo
+Z	Perpendicular a la pantalla
+
+Se invierte X para adaptar el movimiento a las coordenadas de dibujo en orientación vertical. El juego usa X e Y; Z no interviene. No requiere permiso de ubicación. Los movimientos bruscos también afectan la lectura.
+
+La suscripción se cancela en dispose() y se pausa cuando la aplicación pasa a segundo plano.
+
+Física del juego
+El motor utiliza integración discreta: actualiza velocidad y posición en cada cuadro, considerando el tiempo transcurrido (dt).
