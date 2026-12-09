@@ -51,11 +51,7 @@ Esta versión incluye todas las funcionalidades base y añade las siguientes mej
 - Git y un dispositivo Android o emulador.
 - Plugins Flutter y Dart si se utiliza Android Studio como editor.
 
-Comprueba el entorno ejecutando:
-
-```bash
-flutter doctor -v
-flutter doctor --android-licenses
+Comprueba el entorno ejecutando
 
 ### 1. Requisitos
 
