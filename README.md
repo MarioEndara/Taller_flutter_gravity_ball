@@ -57,6 +57,5 @@ Comprueba el entorno ejecutando:
 flutter doctor -v
 flutter doctor --android-licenses
 
----
-2. Preparar el proyecto
+### 1. Requisitos
 
