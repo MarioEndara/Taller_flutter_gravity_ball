@@ -207,24 +207,34 @@ class _GamePageState extends State<GamePage>
                 'X: ${tilt.dx.toStringAsFixed(1)}   Y: ${tilt.dy.toStringAsFixed(1)}   Z: ${tiltZ.toStringAsFixed(1)} m/s²')),
       ])));
 }
-
 class GamePainter extends CustomPainter {
   final GravityGame game;
   GamePainter(this.game);
   
   @override
   void paint(Canvas canvas, Size size) {
-    // Fondo con gradiente oscuro para darle un toque más moderno
+    // El color del fondo cambia según el nivel
+    Color bgStart = const Color(0xff1e1e2f);
+    Color bgEnd = const Color(0xff2d2d44);
+    
+    if (game.level == 2) {
+      bgStart = const Color(0xff2a1e3f); // Morado oscuro
+      bgEnd = const Color(0xff3d2d5c);
+    } else if (game.level >= 3) {
+      bgStart = const Color(0xff3f1e1e); // Rojizo oscuro (peligro)
+      bgEnd = const Color(0xff5c2d2d);
+    }
+
     final bgPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xff1e1e2f), Color(0xff2d2d44)],
+        colors: [bgStart, bgEnd],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
-    // Cuadrícula estilo cyberpunk
-    final grid = Paint()..color = Colors.white.withOpacity(0.05);
+    // Cuadrícula
+    final grid = Paint()..color = Colors.white.withValues(alpha: 0.05);
     for (double x = 0; x < size.width; x += 32) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
     }
@@ -232,10 +242,10 @@ class GamePainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
 
-    // Obstáculos (Láseres rojos con brillo)
+    // Obstáculos
     for (final r in game.obstacles) {
       final glowPaint = Paint()
-        ..color = Colors.redAccent.withOpacity(0.3)
+        ..color = Colors.redAccent.withValues(alpha: 0.3)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
       canvas.drawRRect(
           RRect.fromRectAndRadius(r.inflate(4), const Radius.circular(8)),
@@ -244,23 +254,30 @@ class GamePainter extends CustomPainter {
           Paint()..color = Colors.redAccent);
     }
 
-    // Objetivo (Meta verde con brillo)
+    // Objetivo (Meta)
     final targetGlow = Paint()
-      ..color = Colors.greenAccent.withOpacity(0.4)
+      ..color = Colors.greenAccent.withValues(alpha: 0.4)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
     canvas.drawCircle(game.target, game.targetRadius + 8, targetGlow);
     canvas.drawCircle(
         game.target, game.targetRadius, Paint()..color = Colors.greenAccent);
 
-    // Pelota (Núcleo naranja con brillo)
+    // NUEVO: Dibujar Partículas
+    for (final p in game.particles) {
+      final particlePaint = Paint()
+        ..color = p.color.withValues(alpha: p.life)
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(p.position, 3.5 * p.life, particlePaint);
+    }
+
+    // Pelota
     final ballGlow = Paint()
-      ..color = Colors.orangeAccent.withOpacity(0.4)
+      ..color = Colors.orangeAccent.withValues(alpha: 0.4)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
     canvas.drawCircle(game.ball, game.radius + 6, ballGlow);
     canvas.drawCircle(
         game.ball, game.radius, Paint()..color = Colors.deepOrangeAccent);
     
-    // Brillo interior de la pelota
     canvas.drawCircle(
         game.ball - const Offset(4, 4), 4, Paint()..color = Colors.white70);
   }
@@ -268,3 +285,5 @@ class GamePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant GamePainter oldDelegate) => true;
 }
+
+
