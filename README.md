@@ -56,3 +56,7 @@ Comprueba el entorno ejecutando:
 ```bash
 flutter doctor -v
 flutter doctor --android-licenses
+
+---
+2. Preparar el proyecto
+
