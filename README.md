@@ -53,5 +53,16 @@ Esta versión incluye todas las funcionalidades base y añade las siguientes mej
 
 Comprueba el entorno ejecutando
 
-### 1. Requisitos
+### 2. Preparar el proyecto
+flutter pub get
+###  3. Ejecutar en el celular
+Activa las opciones de desarrollador y la depuración USB en Android.
+
+Conecta el teléfono mediante un cable de datos y acepta la autorización de depuración.
+flutter devices
+flutter run
+
+Generar la APK
+Para una prueba local (desarrollo):
+
 
