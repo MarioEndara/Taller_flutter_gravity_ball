@@ -41,3 +41,9 @@ Esta versión incluye todas las funcionalidades base y añade las siguientes mej
 Comprueba el entorno:
 ```bash
 flutter doctor -v
+
+## generar-la-apk
+
+## Arquitectura
+<img width="2183" height="2880" alt="deepseek_mermaid_20261209_92bea8" src="https://github.com/user-attachments/assets/6b5d5d06-8507-49b4-b7f8-8d7d88a8d470" />
+## Funcionamiento
