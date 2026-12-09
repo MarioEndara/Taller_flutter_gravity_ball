@@ -45,7 +45,7 @@ Comprueba el entorno:
 flutter doctor -v
 flutter doctor --android-licenses
 
-2. Clonar el repositorio
+## 2. Clonar el repositorio
 bash
 git clone https://github.com/jzaldumbide/flutter_gravity_ball.git
 cd flutter_gravity_ball
