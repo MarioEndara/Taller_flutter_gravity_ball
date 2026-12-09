@@ -107,6 +107,7 @@ subscription = accelerometerEventStream(
 });
 
 Eje	Interpretación
+
 X	Horizontal del dispositivo
 Y	Vertical del dispositivo
 Z	Perpendicular a la pantalla
@@ -115,5 +116,13 @@ Se invierte X para adaptar el movimiento a las coordenadas de dibujo en orientac
 
 La suscripción se cancela en dispose() y se pausa cuando la aplicación pasa a segundo plano.
 
-Física del juego
+### Fisica del juego
+
 El motor utiliza integración discreta: actualiza velocidad y posición en cada cuadro, considerando el tiempo transcurrido (dt).
+
+La colisión con un obstáculo rectangular se calcula buscando el punto del rectángulo más cercano al centro de la bolita y comparando la distancia con su radio. Para los objetivos circulares se compara la distancia entre centros con la suma de radios.
+
+### Capturas de pantalla
+Nivel 1 (Inicio)
+<img width="907" height="904" alt="captura1" src="https://github.com/user-attachments/assets/59310fcc-811d-402a-82cf-7169e8cae0f4" />
+
