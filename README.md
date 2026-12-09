@@ -124,5 +124,18 @@ La colisión con un obstáculo rectangular se calcula buscando el punto del rect
 
 ### Capturas de pantalla
 Nivel 1 (Inicio)
+
 <img width="907" height="904" alt="captura1" src="https://github.com/user-attachments/assets/59310fcc-811d-402a-82cf-7169e8cae0f4" />
 
+Nivel 2 (Dificultad)
+
+<img width="906" height="875" alt="captura2" src="https://github.com/user-attachments/assets/3202f226-2e6a-445a-85d2-b157c940490f" />
+
+Pantalla de Victoria
+<img width="905" height="913" alt="captura3" src="https://github.com/user-attachments/assets/c707f52e-9872-4423-b2cf-d5cb382b1784" />
+
+### Solución de problemas
+
+<img width="647" height="387" alt="image" src="https://github.com/user-attachments/assets/7b101997-8b78-41b9-99a7-5a066baaf78e" />
+
+  
