@@ -64,15 +64,18 @@ class _GamePageState extends State<GamePage>
     });
   }
 
-  void tick(Duration now) {
+    void tick(Duration now) {
     final dt = last == null
         ? 0.0
         : ((now - last!).inMicroseconds / 1000000).clamp(0.0, .035).toDouble();
     last = now;
     if (!foreground || !game.running) return;
     final event = game.step(tilt, dt);
+    
     if (event == 1) HapticFeedback.selectionClick();
     if (event == -1) HapticFeedback.heavyImpact();
+    if (event == 2) HapticFeedback.vibrate(); // Vibración al ganar
+    
     if (mounted) setState(() {});
   }
 
@@ -123,11 +126,13 @@ class _GamePageState extends State<GamePage>
       ]),
       body: SafeArea(
           child: Column(children: [
-        Padding(
+          Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
+                  Text('Nivel: ${game.level}',
+                      style: const TextStyle(fontSize: 20, color: Colors.indigo, fontWeight: FontWeight.bold)),
                   Text('Puntos: ${game.score}',
                       style: const TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold)),
@@ -154,7 +159,7 @@ class _GamePageState extends State<GamePage>
                       borderRadius: BorderRadius.circular(18),
                       child: Stack(fit: StackFit.expand, children: [
                         CustomPaint(painter: GamePainter(game)),
-                        if (!game.running)
+                                                if (!game.running)
                           Center(
                               child: Card(
                                   child: Padding(
@@ -163,23 +168,28 @@ class _GamePageState extends State<GamePage>
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                                game.lives == 0
-                                                    ? 'Juego terminado'
-                                                    : 'Gravity Ball',
+                                                game.won 
+                                                    ? '¡Has Ganado! 🏆' 
+                                                    : (game.lives == 0 
+                                                        ? 'Juego terminado' 
+                                                        : 'Gravity Ball'),
                                                 style: Theme.of(context)
                                                     .textTheme
-                                                    .headlineSmall),
+                                                    .headlineSmall
+                                                    ?.copyWith(color: game.won ? Colors.green : null)),
                                             const SizedBox(height: 12),
                                             Text(
-                                                game.lives == 0
-                                                    ? 'Puntaje final: ${game.score}'
-                                                    : 'Inclina el celular. Recoge los objetivos verdes y evita los obstáculos rojos.',
+                                                game.won
+                                                    ? '¡Completaste los niveles con ${game.score} puntos!\nEres un maestro de la gravedad.'
+                                                    : (game.lives == 0
+                                                        ? 'Puntaje final: ${game.score}'
+                                                        : 'Inclina el celular. Recoge los objetivos verdes y evita los obstáculos rojos.\n¡Los obstáculos se mueven a partir del Nivel 2!'),
                                                 textAlign: TextAlign.center),
                                             const SizedBox(height: 12),
                                             FilledButton(
                                                 onPressed: start,
-                                                child: Text(game.lives == 0
-                                                    ? 'Reiniciar'
+                                                child: Text(game.won || game.lives == 0
+                                                    ? 'Jugar de nuevo'
                                                     : 'Jugar / continuar'))
                                           ]))))
                       ]));
@@ -201,24 +211,56 @@ class _GamePageState extends State<GamePage>
 class GamePainter extends CustomPainter {
   final GravityGame game;
   GamePainter(this.game);
+  
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawColor(const Color(0xffeef2ff), BlendMode.src);
-    final grid = Paint()..color = const Color(0xffdbe3f5);
+    // Fondo con gradiente oscuro para darle un toque más moderno
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xff1e1e2f), Color(0xff2d2d44)],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
+
+    // Cuadrícula estilo cyberpunk
+    final grid = Paint()..color = Colors.white.withOpacity(0.05);
     for (double x = 0; x < size.width; x += 32) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
     }
     for (double y = 0; y < size.height; y += 32) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
+
+    // Obstáculos (Láseres rojos con brillo)
     for (final r in game.obstacles) {
+      final glowPaint = Paint()
+        ..color = Colors.redAccent.withOpacity(0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(r.inflate(4), const Radius.circular(8)),
+          glowPaint);
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(6)),
           Paint()..color = Colors.redAccent);
     }
+
+    // Objetivo (Meta verde con brillo)
+    final targetGlow = Paint()
+      ..color = Colors.greenAccent.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
+    canvas.drawCircle(game.target, game.targetRadius + 8, targetGlow);
     canvas.drawCircle(
-        game.target, game.targetRadius, Paint()..color = Colors.green);
+        game.target, game.targetRadius, Paint()..color = Colors.greenAccent);
+
+    // Pelota (Núcleo naranja con brillo)
+    final ballGlow = Paint()
+      ..color = Colors.orangeAccent.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    canvas.drawCircle(game.ball, game.radius + 6, ballGlow);
     canvas.drawCircle(
-        game.ball, game.radius, Paint()..color = Colors.deepOrange);
+        game.ball, game.radius, Paint()..color = Colors.deepOrangeAccent);
+    
+    // Brillo interior de la pelota
     canvas.drawCircle(
         game.ball - const Offset(4, 4), 4, Paint()..color = Colors.white70);
   }
